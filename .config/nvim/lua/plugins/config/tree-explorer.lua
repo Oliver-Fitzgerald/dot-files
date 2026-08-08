@@ -27,7 +27,7 @@ return {
             number = false,
             relativenumber = false,
             signcolumn = "yes",
-            width = 30,
+            width = 45,
             float = {
                 enable = false,
                 quit_on_focus_loss = true,
@@ -140,10 +140,6 @@ return {
                 ignore_list = {},
             },
             exclude = false,
-        },
-        system_open = {
-            cmd = "",
-            args = {},
         },
         git = {
             enable = true,

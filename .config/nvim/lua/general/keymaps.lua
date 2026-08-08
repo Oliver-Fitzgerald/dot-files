@@ -15,8 +15,8 @@ vim.api.nvim_create_autocmd("FileType", {
 -- Navigate split views easier
 vim.keymap.set('n', '<C-j>', '<C-w>j', { noremap = true })
 vim.keymap.set('n', '<C-k>', '<C-w>k', { noremap = true })
-vim.keymap.set('n', '<A-i>', '<C-w>h', { noremap = true })
-vim.keymap.set('n', '<A-o>', '<C-w>l', { noremap = true })
+vim.keymap.set('n', '<M-i>', '<C-w>h', { noremap = true })
+vim.keymap.set('n', '<M-o>', '<C-w>l', { noremap = true })
 
 -- Resize split windows using arrow keys
 vim.keymap.set('n', '<C-Up>', ':resize +2<CR>', { noremap = true })

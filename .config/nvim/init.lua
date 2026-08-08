@@ -10,6 +10,8 @@ if not vim.loop.fs_stat(lazypath) then
     lazypath,
   })
 end
+
+-- trigger lazy
 vim.opt.rtp:prepend(lazypath)
 require("lazy").setup(require("plugins"))
 
@@ -51,6 +53,7 @@ vim.o.swapfile = false
 -- vim.cmd('syntax on')
 
 -- Line numbers
+vim.opt.termguicolors = true
 vim.opt.number = true
 vim.opt.relativenumber = true
 
@@ -158,6 +161,19 @@ vim.api.nvim_create_autocmd({'BufRead', 'BufNewFile'}, {
   group = 'json_formatting',
   pattern = '*.json',
   command = 'silent! %!jq .'
+})
+
+-- 2-space indentation for YAML and Python
+vim.api.nvim_create_augroup('two_space_indent', { clear = true })
+vim.api.nvim_create_autocmd('FileType', {
+  group = 'two_space_indent',
+  pattern = { 'yaml', 'yaml.docker-compose', 'python' },
+  callback = function()
+    vim.opt_local.shiftwidth = 2
+    vim.opt_local.tabstop = 2
+    vim.opt_local.softtabstop = 2
+    vim.opt_local.expandtab = true
+  end,
 })
 
 -- STATUS LINE ------------------------------------------------------------ 

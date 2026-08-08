@@ -32,11 +32,6 @@ shopt -s checkwinsize
 # make less more friendly for non-text input files, see lesspipe(1)
 [ -x /usr/bin/lesspipe ] && eval "$(SHELL=/bin/sh lesspipe)"
 
-# set variable identifying the chroot you work in (used in the prompt below)
-if [ -z "${debian_chroot:-}" ] && [ -r /etc/debian_chroot ]; then
-    debian_chroot=$(cat /etc/debian_chroot)
-fi
-
 # set a fancy prompt (non-color, unless we know we "want" color)
 case "$TERM" in
     xterm-color|*-256color) color_prompt=yes;;
@@ -58,22 +53,6 @@ if [ -n "$force_color_prompt" ]; then
     fi
 fi
 
-# HR=$(printf "\e[1;4m%*s\e[0m\n" "$(tput cols)") # Causing tab to flicker
-if [ "$color_prompt" = yes ]; then
-    PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\n\$ '
-else
-    PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\n\$ '
-fi
-unset color_prompt force_color_prompt
-
-# If this is an xterm set the title to user@host:dir
-case "$TERM" in
-xterm*|rxvt*)
-    PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\n\$ '
-    ;;
-*)
-    ;;
-esac
 
 # enable color support of ls and also add handy aliases
 if [ -x /usr/bin/dircolors ]; then
@@ -122,8 +101,8 @@ fi
 ############################################
 #   My Additions
 ############################################
-rm -r /home/guts/Downloads >/dev/null 2>/dev/null # Temporary fix
-rm -r /home/guts/Documents >/dev/null 2>/dev/null # Temporary fix
+rm -r /home/$USER/Downloads >/dev/null 2>/dev/null # Temporary fix
+rm -r /home/$USER/Documents >/dev/null 2>/dev/null # Temporary fix
 
 # My Aliases
 
@@ -133,9 +112,9 @@ alias obsidian="./obsidian >/dev/null 2>/dev/null &"
 alias gs="git status"
 alias ga="git add"
 alias gap="git add --patch"
-alias gc="git commit --template=/home/guts/.config/git/template"
+alias gc="git commit --template=/home/$USER/.config/git/template"
 alias gdiff="git difftool -y"
-alias gl="git log --graph --abbrev-commit --decorate --pretty=format:\"%C(yellow)%h%Creset %ad - %C(cyan)%an%Creset: %s\" --stat --date=short"
+alias gl="git log --graph --abbrev-commit --decorate --pretty=format:\"%C(yellow)%h%Creset %C(auto)%d%Creset %ad - %C(cyan)%an%Creset: %s\" --stat --date=short"
 # Tmux
 alias tname="tmux rename-window"
 alias tmuxa='tmux attach -t 0'
@@ -145,11 +124,14 @@ alias python='python3'
 alias dbr='source ~/.local/bin/docker-build-run.sh'
 alias ddl='source ~/.local/bin/docker-delete-last.sh'
 alias dda='source ~/.local/bin/docker-delete-all.sh'
+alias drmi="docker rmi"
+alias di="docker images"
+alias dp="docker ps"
 # Navigation
-alias navigate='/home/guts/projects/personal/navigate/build/navigate && source /home/guts/projects/personal/navigate/src/navigate_cmd.sh'
+alias navigate="/home/$USER/projects/personal/navigate/build/navigate && source /home/$USER/projects/personal/navigate/src/navigate_cmd.sh"
 
 #Path
-export PATH=$PATH:/bin:/usr/bin:/bin/lesspipe:/usr/bin/lesspipe:/bin/dircolors:/usr/bin/dircolors:/home/efitoli/.local/bin:/home/guts/applications/obsidian/obsidian
+export PATH=$PATH:/bin:/usr/bin:/bin/lesspipe:/usr/bin/lesspipe:/bin/dircolors:/usr/bin/dircolors:/home/efitoli/.local/bin:/home/$USER/applications/obsidian/obsidian
 
 # Function for sourcing the python virtual enviorment
 
@@ -157,7 +139,7 @@ export PATH=$PATH:/bin:/usr/bin:/bin/lesspipe:/usr/bin/lesspipe:/bin/dircolors:/
 rm() {
 
     # Check if Trash directory exists; create it if it doesn't
-    RUBISH_DIR="/home/guts/.rubbish"
+    RUBISH_DIR="/home/$USER/.rubbish"
     mkdir -p "$RUBISH_DIR"
 
     # Loop through all arguments passed to rm (files and directories)
@@ -187,7 +169,7 @@ parse_git_branch() {
 
         # Ordinary Repo / Worktree
         if [[ $(git rev-parse --is-inside-git-dir 2>/dev/null) == "true" ]]; then
-            echo "(bare repository)";
+            echo "(bare root)";
 
         elif [[ $(basename $(git rev-parse --git-dir 2>/dev/null)) != ".git" ]]; then
             local repo=$(basename $(git rev-parse --git-common-dir));
@@ -204,7 +186,12 @@ parse_git_branch() {
         fi
     fi
 }
+# set variable identifying the chroot you work in (used in the prompt below) PS1
+if [ -z "${debian_chroot:-}" ] && [ -r /etc/debian_chroot ]; then
+    debian_chroot=$(cat /etc/debian_chroot)
+fi
 
+PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]: \[\033[01;34m\]\W\[\033[00m\]\[\033[33m\] $(parse_git_branch)\[\033[00m\]\n\$ '
 
 psrc() {
 
@@ -217,10 +204,9 @@ psrc() {
     fi
 }
 
-PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]: \[\033[01;34m\]\W\[\033[00m\]\[\033[33m\] $(parse_git_branch)\[\033[00m\]\n\$ '
 
 # fnm
-FNM_PATH="/home/guts/.local/share/fnm"
+FNM_PATH="/home/$USER/.local/share/fnm"
 if [ -d "$FNM_PATH" ]; then
   export PATH="$FNM_PATH:$PATH"
   eval "`fnm env`"
