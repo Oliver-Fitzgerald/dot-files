@@ -10,8 +10,6 @@ if not vim.loop.fs_stat(lazypath) then
     lazypath,
   })
 end
-
--- trigger lazy
 vim.opt.rtp:prepend(lazypath)
 require("lazy").setup(require("plugins"))
 
@@ -53,7 +51,6 @@ vim.o.swapfile = false
 -- vim.cmd('syntax on')
 
 -- Line numbers
-vim.opt.termguicolors = true
 vim.opt.number = true
 vim.opt.relativenumber = true
 
@@ -141,6 +138,11 @@ vim.api.nvim_create_autocmd({"BufNewFile", "BufRead"}, {
 vim.api.nvim_create_autocmd({"BufRead", "BufNewFile"}, {
   pattern = "*.ajs",
   command = "set filetype=javascript"
+})
+
+vim.api.nvim_create_autocmd({"BufRead", "BufNewFile"}, {
+  pattern = "*Dockerfile*",
+  command = "set filetype=dockerfile"
 })
 
 
