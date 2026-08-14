@@ -10,16 +10,40 @@ case $- in
       *) return;;
 esac
 
-# don't put duplicate lines or lines starting with space in the history.
-# See bash(1) for more options
-HISTCONTROL=ignoreboth
+############################################
+#  Pre-Start 
+############################################
 
-# append to the history file, don't overwrite it
-shopt -s histappend
+# Kiro CLI pre block. Keep at the top of this file.
+[[ -f "${HOME}/.local/share/kiro-cli/shell/bashrc.pre.bash" ]] && builtin source "${HOME}/.local/share/kiro-cli/shell/bashrc.pre.bash"
+# JJJJ
+# fnm
+FNM_PATH="/home/ollie/.local/share/fnm"
+if [ -d "$FNM_PATH" ]; then
+  export PATH="$FNM_PATH:$PATH"
+  eval "`fnm env`"
+fi
 
-# for setting history length see HISTSIZE and HISTFILESIZE in bash(1)
-HISTSIZE=1000
-HISTFILESIZE=2000
+
+# nvm configuration
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+
+
+# WSL EVNIORNMENT VARRIABNLES FOR DISPLAY SERVER
+export DISPLAY=:0
+export WAYLAND_DISPLAY=wayland-0
+export XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir
+
+
+# Kiro CLI post block. Keep at the bottom of this file.
+export VISUAL=/usr/bin/nvim
+[[ -f "${HOME}/.local/share/kiro-cli/shell/bashrc.post.bash" ]] && builtin source "${HOME}/.local/share/kiro-cli/shell/bashrc.post.bash"
+
+############################################
+#  Miscellaneous 
+############################################
 
 # check the window size after each command and, if necessary,
 # update the values of LINES and COLUMNS.
@@ -37,6 +61,9 @@ case "$TERM" in
     xterm-color|*-256color) color_prompt=yes;;
 esac
 
+# colored GC
+#export GCC_COLORS='error=01;31:warning=01;35:note=01;36:caret=01;32:locus=01:quote=01'
+
 # uncomment for a colored prompt, if the terminal has the capability; turned
 # off by default to not distract the user: the focus in a terminal window
 # should be on the output of commands, not on the prompt
@@ -52,31 +79,6 @@ if [ -n "$force_color_prompt" ]; then
 	color_prompt=
     fi
 fi
-
-
-# enable color support of ls and also add handy aliases
-if [ -x /usr/bin/dircolors ]; then
-    test -r ~/.dircolors && eval "$(dircolors -b ~/.dircolors)" || eval "$(dircolors -b)"
-    alias ls='ls --color=auto'
-    #alias dir='dir --color=auto'
-    #alias vdir='vdir --color=auto'
-
-    alias grep='grep --color=auto'
-    alias fgrep='fgrep --color=auto'
-    alias egrep='egrep --color=auto'
-fi
-
-# colored GCC warnings and errors
-#export GCC_COLORS='error=01;31:warning=01;35:note=01;36:caret=01;32:locus=01:quote=01'
-
-# some more ls aliases
-alias ll='ls -alF'
-alias la='ls -A'
-alias l='ls -CF'
-
-# Add an "alert" alias for long running commands.  Use like so:
-#   sleep 10; alert
-alias alert='notify-send --urgency=low -i "$([ $? = 0 ] && echo terminal || echo error)" "$(history|tail -n1|sed -e '\''s/^\s*[0-9]\+\s*//;s/[;&|]\s*alert$//'\'')"'
 
 # Alias definitions.
 # You may want to put all your additions into a separate file like
@@ -99,67 +101,29 @@ if ! shopt -oq posix; then
 fi
 
 ############################################
-#   My Additions
+#  History Command  Configuration
 ############################################
-rm -r /home/$USER/Downloads >/dev/null 2>/dev/null # Temporary fix
-rm -r /home/$USER/Documents >/dev/null 2>/dev/null # Temporary fix
 
-# My Aliases
+# don't put duplicate lines or lines starting with space in the history.
+# See bash(1) for more options
+HISTCONTROL=ignoreboth
 
-# Application
-alias obsidian="./obsidian >/dev/null 2>/dev/null &"
-# Git Alias
-alias gs="git status"
-alias ga="git add"
-alias gap="git add --patch"
-alias gc="git commit --template=/home/$USER/.config/git/template"
-alias gdiff="git difftool -y"
-alias gl="git log --graph --abbrev-commit --decorate --pretty=format:\"%C(yellow)%h%Creset %C(auto)%d%Creset %ad - %C(cyan)%an%Creset: %s\" --stat --date=short"
-# Tmux
-alias tname="tmux rename-window"
-alias tmuxa='tmux attach -t 0'
-# Python
-alias python='python3'
-# Docker
-alias dbr='source ~/.local/bin/docker-build-run.sh'
-alias ddl='source ~/.local/bin/docker-delete-last.sh'
-alias dda='source ~/.local/bin/docker-delete-all.sh'
-alias drmi="docker rmi"
-alias di="docker images"
-alias dp="docker ps"
-# Navigation
-alias navigate="/home/$USER/projects/personal/navigate/build/navigate && source /home/$USER/projects/personal/navigate/src/navigate_cmd.sh"
+# append to the history file, don't overwrite it
+shopt -s histappend
 
-#Path
-export PATH=$PATH:/bin:/usr/bin:/bin/lesspipe:/usr/bin/lesspipe:/bin/dircolors:/usr/bin/dircolors:/home/efitoli/.local/bin:/home/$USER/applications/obsidian/obsidian
+# for setting history length see HISTSIZE and HISTFILESIZE in bash(1)
+HISTSIZE=1000
+HISTFILESIZE=2000
 
-# Function for sourcing the python virtual enviorment
+############################################
+#  Temporary
+############################################
+rm -r /home/ollie/Downloads >/dev/null 2>/dev/null # Temporary fix
+rm -r /home/ollie/Documents >/dev/null 2>/dev/null # Temporary fix
 
-# Move to rubbish instead of deleting
-rm() {
-
-    # Check if Trash directory exists; create it if it doesn't
-    RUBISH_DIR="/home/$USER/.rubbish"
-    mkdir -p "$RUBISH_DIR"
-
-    # Loop through all arguments passed to rm (files and directories)
-    for file in "$@"; do
-        if [ -e "$file" ]; then
-            # Get the basename of the file and timestamp to avoid overwrites
-            filename=$(basename "$file")
-            timestamp=$(date +"%Y%m%d%H%M%S")
-            mv "$file" "$RUBISH_DIR/${filename}_$timestamp"
-            echo "Moved $file to $RUBISH_DIR/${filename}_$timestamp"
-        else
-            echo "rm: cannot remove '$file': No such file or directory"
-        fi
-    done
-}
-
-# Docker exec alias
-dexec() {
-    docker exec -it $LAST_DOCKER_IMAGE bash
-}
+############################################
+#  PS1 Configuration
+############################################
 
 # Display git branch on PS1
 parse_git_branch() {
@@ -193,27 +157,20 @@ fi
 
 PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]: \[\033[01;34m\]\W\[\033[00m\]\[\033[33m\] $(parse_git_branch)\[\033[00m\]\n\$ '
 
-psrc() {
+############################################
+#  Batch Jobs 
+############################################
 
-    if [ -d ".venv" ]; then
-        source .venv/bin/activate
-    elif [ -d "venv" ]; then
-        source venv/bin/activate
-    else
-        echo "No virtual enviorment in current directory"
-    fi
+# Scripts to be executed on session completion
+cleanup() {
+    /home/ollie/projects/personal/navigation/src/main/resources/recent-stops.sh
 }
+trap cleanup EXIT
 
+############################################
+#  Path 
+############################################
 
-# fnm
-FNM_PATH="/home/$USER/.local/share/fnm"
-if [ -d "$FNM_PATH" ]; then
-  export PATH="$FNM_PATH:$PATH"
-  eval "`fnm env`"
-fi
+export PATH=$PATH:/bin:/usr/bin:/bin/lesspipe:/usr/bin/lesspipe:/bin/dircolors:/usr/bin/dircolors:/home/efitoli/.local/bin:/home/ollie/applications/obsidian/obsidian
 export PATH="$HOME/.local/bin:$PATH"
-
-
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+export PATH="/usr/lib/jvm/java-21-openjdk/bin:$PATH"
