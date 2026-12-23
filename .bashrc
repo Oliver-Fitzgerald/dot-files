@@ -16,19 +16,6 @@ esac
 
 # Kiro CLI pre block. Keep at the top of this file.
 [[ -f "${HOME}/.local/share/kiro-cli/shell/bashrc.pre.bash" ]] && builtin source "${HOME}/.local/share/kiro-cli/shell/bashrc.pre.bash"
-# JJJJ
-# fnm
-FNM_PATH="/home/ollie/.local/share/fnm"
-if [ -d "$FNM_PATH" ]; then
-  export PATH="$FNM_PATH:$PATH"
-  eval "`fnm env`"
-fi
-
-
-# nvm configuration
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 
 
 # WSL EVNIORNMENT VARRIABNLES FOR DISPLAY SERVER
@@ -40,6 +27,16 @@ export XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir
 # Kiro CLI post block. Keep at the bottom of this file.
 export VISUAL=/usr/bin/nvim
 [[ -f "${HOME}/.local/share/kiro-cli/shell/bashrc.post.bash" ]] && builtin source "${HOME}/.local/share/kiro-cli/shell/bashrc.post.bash"
+
+
+# Scripts to be executed on session startup
+startup() {
+    history -c;
+    rm /home/$USER/.history
+    touch /home/$USER/.history
+    . /home/ollie/projects/personal/navigation/src/main/resources/recent_stops_initialize.sh
+}
+startup
 
 ############################################
 #  Miscellaneous 
@@ -81,13 +78,12 @@ if [ -n "$force_color_prompt" ]; then
 fi
 
 # Alias definitions.
-# You may want to put all your additions into a separate file like
-# ~/.bash_aliases, instead of adding them here directly.
 # See /usr/share/doc/bash-doc/examples in the bash-doc package.
 
-if [ -f ~/.bash_aliases ]; then
-    . ~/.bash_aliases
+if [ -f /home/$USER/.bash_aliases ]; then
+    . /home/$USER/.bash_aliases
 fi
+
 
 # enable programmable completion features (you don't need to enable
 # this, if it's already enabled in /etc/bash.bashrc and /etc/profile
@@ -101,6 +97,20 @@ if ! shopt -oq posix; then
 fi
 
 ############################################
+#  Alias Function Definitions
+############################################
+
+upload() { 
+    curl -X POST -F "file=@$1"  https://ci-portal.seli.wh.rnd.internal.ericsson.com/dmt/uploadSnapshot/ -o /dev/shm/temp_response.html && \
+    grep -oP 'File uploaded Successfully - Link: <a href="\K[^"]+' /dev/shm/temp_response.html && \
+    rm -f /dev/shm/temp_response.html;
+}
+
+ksn() {
+    kubectl config set-context --current --namespace="$1";
+}
+
+############################################
 #  History Command  Configuration
 ############################################
 
@@ -110,6 +120,9 @@ HISTCONTROL=ignoreboth
 
 # append to the history file, don't overwrite it
 shopt -s histappend
+
+# embeds any new lines present in command to retain formatting 
+shopt -s cmdhist lithist
 
 # for setting history length see HISTSIZE and HISTFILESIZE in bash(1)
 HISTSIZE=1000
@@ -150,27 +163,90 @@ parse_git_branch() {
         fi
     fi
 }
+
+# Display the active python virtual environment name on PS1,
+# falling back to the current shell binary (e.g. /bin/bash) when
+# no virtual environment is active. PS1_VENV_NAME is set by psrc()
+# in ~/.bash_aliases.
+parse_venv_or_shell() {
+
+    if [ -n "$VIRTUAL_ENV" ]; then
+        echo "[$(basename $VIRTUAL_ENV)]";
+    elif [ $(pyenv local 2>/dev/null) ]; then
+        echo "[pyenv $(pyenv local)]"
+    else
+        echo "[.bashrc]";
+    fi
+}
+
 # set variable identifying the chroot you work in (used in the prompt below) PS1
 if [ -z "${debian_chroot:-}" ] && [ -r /etc/debian_chroot ]; then
     debian_chroot=$(cat /etc/debian_chroot)
 fi
 
-PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]: \[\033[01;34m\]\W\[\033[00m\]\[\033[33m\] $(parse_git_branch)\[\033[00m\]\n\$ '
+PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]: \[\033[01;34m\]\W\[\033[00m\]\[\033[33m\] $(parse_git_branch)\[\033[00m\]\n\[\033[36m\]$(parse_venv_or_shell)\[\033[00m\] \$ '
 
 ############################################
-#  Batch Jobs 
+#  Setting Path & Environment Variables
+############################################
+
+export PATH=""
+
+# Prepend a directory to PATH only if it isn't already present.
+path_prepend() {
+    case ":$PATH:" in
+        *":$1:"*) ;;
+        *) PATH="$1:$PATH" ;;
+    esac
+}
+
+path_prepend "/bin"
+path_prepend "/usr/bin"
+path_prepend "/bin/lesspipe"
+path_prepend "/usr/bin/lesspipe"
+path_prepend "/bin/dircolors"
+path_prepend "/usr/bin/dircolors"
+path_prepend "/home/efitoli/.local/bin"
+# path_prepend "/home/ollie/applications/obsidian/obsidian"
+path_prepend "/usr/lib/jvm/java-21-openjdk/bin"
+path_prepend "${GOPATH:-$HOME/go}/bin"
+path_prepend "/home/ollie/applications/bob/"
+path_prepend "/usr/local/bin/yq"
+path_prepend "$HOME/.local/bin"
+path_prepend "$HOME/.pyenv/shims"
+export PATH
+unset -f path_prepend
+
+export KUBECTL_EXTERNAL_DIFF="kubectl-diff-fancy"
+
+# Disable pythons virtual enviornment activate script editing o
+# the prompt i.e PS1
+export VIRTUAL_ENV_DISABLE_PROMPT=1
+export VIRTUAL_ENV=""
+
+# Credentials
+export ARM_USER="efitoli"
+if [ -f "$HOME/.env.secrets" ]; then
+    source "$HOME/.env.secrets"
+fi
+
+for file in $HOME/.env/*; do
+    if [[ -f $file ]]; then
+        source "$file";
+    else
+        echo "not a file: $file";
+    fi
+done
+
+
+############################################
+#  Post Start Batch Jobs 
 ############################################
 
 # Scripts to be executed on session completion
 cleanup() {
-    /home/ollie/projects/personal/navigation/src/main/resources/recent-stops.sh
+    history -a /home/$USER/.history;
+    /home/ollie/projects/personal/navigation/build/recent-stops;
 }
 trap cleanup EXIT
-
-############################################
-#  Path 
-############################################
-
-export PATH=$PATH:/bin:/usr/bin:/bin/lesspipe:/usr/bin/lesspipe:/bin/dircolors:/usr/bin/dircolors:/home/efitoli/.local/bin:/home/ollie/applications/obsidian/obsidian
-export PATH="$HOME/.local/bin:$PATH"
-export PATH="/usr/lib/jvm/java-21-openjdk/bin:$PATH"
+. "/home/ollie/.deno/env"

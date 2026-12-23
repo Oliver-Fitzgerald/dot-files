@@ -1,12 +1,14 @@
-############################################
-#  Aliases
+###########################################0
+#  Simple Aliases
 ############################################
 
 # Application & Utility Aliases
-alias obsidian="./obsidian >/dev/null 2>/dev/null &"
 alias navigate='/home/ollie/projects/personal/navigate/build/navigate && source /home/ollie/projects/personal/navigate/src/navigate_cmd.sh'
+alias kiro='kiro-cli'
+alias vim='nvim'
 # General Aliases
-alias home="cd ~/projects/training_program/k8_developers"
+alias home="cd /home/$USER"
+alias windows="cd /mnt/c/Users/"
 # Git Aliases
 alias gs="git status"
 alias ga="git add"
@@ -18,36 +20,48 @@ alias gl="git log --graph --abbrev-commit --decorate --pretty=format:\"%C(yellow
 alias tname="tmux rename-window"
 alias tmuxa='tmux attach -t 0'
 # Python Aliases
-alias python='python3'
+# Disabled: forces python3 and bypasses pyenv shims/.python-version resolution.
+# alias python='python3'
 # Docker Scripts
-alias dbr='source ~/.local/bin/docker-build-run.sh'
-alias ddl='source ~/.local/bin/docker-delete-last.sh'
-alias dda='source ~/.local/bin/docker-delete-all.sh'
-alias ddii='source ~/.local/bin/docker-delete-images-interactive.sh'
+alias dbr='source /home/$USER/.local/bin/docker-build-run.sh'
+alias ddl='source /home/$USER/.local/bin/docker-delete-last.sh'
+alias dda='source /home/$USER/.local/bin/docker-delete-all.sh'
+alias ddii='source /home/$USER/.local/bin/docker-delete-images-interactive.sh'
 # Docker Aliases
 alias drmi="docker rmi"
 alias di="docker images"
 alias dp="docker ps"
 alias dr="docker run"
 alias db="docker build"
-alias dcub="docker compose down;docker compose up -d --build;watch docker compose ps"
+alias drb="docker run -it --entrypoint /bin/bash"
+alias dcrb="docker compose down;docker compose up -d --build;watch docker compose ps"
 alias dcu="docker compose down;docker compose up -d;watch docker compose ps"
+# Kubernetes Aliases
+alias kg="kubectl get"
+alias ke="kubectl exec"
+alias kl="kubectl logs"
+# less Alias
+alias less="less -R"
 # list Aliases
-alias ll='ls -alF'
-alias la='ls -A'
-alias l='ls -CF'
+alias sl='sl -aew'
+alias ll='ls -alF --color=always'
+alias la='ls -A --color=always'
+alias l='ls -CF --color=always'
 # enable color support of ls and also add handy aliases
 if [ -x /usr/bin/dircolors ]; then
-    test -r ~/.dircolors && eval "$(dircolors -b ~/.dircolors)" || eval "$(dircolors -b)"
-    alias ls='ls --color=auto'
+    test -r /home/$USER/.dircolors && eval "$(dircolors -b /home/$USER/.dircolors)" || eval "$(dircolors -b)"
+    alias ls='ls --color=always'
     #alias dir='dir --color=auto'
     #alias vdir='vdir --color=auto'
 
-    alias grep='grep --color=auto'
-    alias fgrep='fgrep --color=auto'
-    alias egrep='egrep --color=auto'
+    alias grep='grep --color=always'
+    alias fgrep='fgrep --color=always'
+    alias egrep='egrep --color=always'
 fi
 
+###########################################0
+#  Complex Aliases
+############################################
 
 # Alias for moving files/directories to rubbish instead of deleting
 rm() {
@@ -80,12 +94,16 @@ dexec() {
 # Alias for sourcing python environment
 psrc() {
 
-    if [ -d ".venv" ]; then
-        source .venv/bin/activate
-    elif [ -d "venv" ]; then
-        source venv/bin/activate
-    else
-        echo "No virtual enviorment in current directory"
+    # Check for python environment
+    VIRTUAL_ENVIRONMENT_PATH=$(find . -maxdepth 3 -type f -path ./*/bin/activate)
+
+    # if python environment active
+    if [ -n "$VIRTUAL_ENV" ]; then
+        deactivate
+
+    # else if python virtual environment present but not active
+    elif [ -n $VIRTUAL_ENVIRONMENT_PATH ]; then
+        source $VIRTUAL_ENVIRONMENT_PATH
     fi
 }
 
