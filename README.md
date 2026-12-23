@@ -6,10 +6,10 @@ under `$HOME` (e.g. `.config/nvim/init.lua` in this repo becomes
 
 ## Setting up a new machine
 
-1. Clone the repo somewhere outside `$HOME`, e.g.:
+1. Clone the repo:
    ```bash
-   git clone git@github.com:Oliver-Fitzgerald/dot-files.git ~/projects/personal/dot-files
-   cd ~/projects/personal/dot-files
+   git clone git@github.com:Oliver-Fitzgerald/dot-files.git
+   cd dot-files
    ```
 2. Create a branch for this machine, named after the machine:
    ```bash
@@ -35,9 +35,9 @@ It never silently overwrites real data:
 
 ## Recommended workflow
 
-- Everything you change on a given machine — tweaks, machine-specific
-  config, experiments — happens on that machine's branch
-  (`machine/<name>`). Commit freely there.
+- Everything you change on a given machine tweaks, machine-specific
+  config, experiments all happens on that machine's branch (`machine/<name>`).
+  Commit freely there.
 - When a change is generic enough to apply to every machine, merge (or
   cherry-pick) it from the machine branch into `main`, then push `main`
   to the remote:
