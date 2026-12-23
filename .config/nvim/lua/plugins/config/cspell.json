@@ -2,6 +2,8 @@
   "version": "0.2",
   "language": "en",
   "words": [
+    "KIRO",
+    "Kiro",
     "colour",
     "stylesheet",
     "springframework",
@@ -9,9 +11,13 @@
     "ericsson",
     "fastspell",
     "autocmd",
+    "Standardised",
+    "standardise",
+    "elif",
     "nvim"
   ],
   "flagWords": [
     "ericson"
   ]
 }
+

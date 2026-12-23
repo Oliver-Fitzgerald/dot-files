@@ -267,13 +267,13 @@ return {
 
     on_attach = function(bufnr)
         local api = require('nvim-tree.api')
-        
+
         -- Use default mappings
         api.config.mappings.default_on_attach(bufnr)
-        
+
         -- custom mappings
     end,
-    
+
     -- Toggle keybinding
     vim.keymap.set('n', '<A-e>', function()
         require('nvim-tree.api').tree.toggle()

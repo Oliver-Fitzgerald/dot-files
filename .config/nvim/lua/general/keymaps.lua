@@ -4,14 +4,6 @@ vim.keymap.set('i', 'jj', '<Esc>', { noremap = true })
 -- Press the space bar to type the : character in command mode
 vim.keymap.set('n', '<space>', ':', { noremap = true })
 
--- Map F5 for Java compilation and execution
-vim.api.nvim_create_autocmd("FileType", {
-  pattern = "java",
-  callback = function()
-    vim.keymap.set('n', '<F5>', ':w<CR>:!javac % && java %:r<CR>', { noremap = true, buffer = true })
-  end
-})
-
 -- Navigate split views easier
 vim.keymap.set('n', '<C-j>', '<C-w>j', { noremap = true })
 vim.keymap.set('n', '<C-k>', '<C-w>k', { noremap = true })
@@ -33,3 +25,6 @@ vim.keymap.set('n', '<A-d>', ':tabc<CR>', { noremap = true })
 -- Remap Ctrl-V to Ctrl-Q for visual block mode
 vim.keymap.set('n', '<C-Q>', '<C-V>', { noremap = true })
 vim.keymap.set('v', '<C-Q>', '<C-V>', { noremap = true })
+
+-- Show diagnostic (error/warning) message under the cursor
+vim.keymap.set('n', 'ge', vim.diagnostic.open_float, { noremap = true, desc = 'Show diagnostic under cursor' })

@@ -28,8 +28,27 @@ return {
         }, vim.api.nvim_create_namespace("fastspell"))
 
         -- decide when to run the spell checking (see :help events for full list)
+        -- image patterns hijacked by image.nvim (and other binary/special buffers)
+        -- should never be spell-checked: they have no real text lines, which
+        -- causes nvim_buf_get_lines to throw "Index out of bounds" inside
+        -- fastspell's deferred callback.
+        local image_extensions = { "png", "jpg", "jpeg", "gif", "webp", "avif" }
+
         vim.api.nvim_create_autocmd({"TextChanged", "TextChangedI", "BufEnter", "WinScrolled"}, {
             callback = function(_)
+                -- skip special buffers (e.g. images hijacked by image.nvim, terminals,
+                -- quickfix, etc.) that don't contain normal editable text
+                if vim.bo.buftype ~= "" then
+                    return
+                end
+
+                local ext = vim.fn.expand("%:e"):lower()
+                for _, image_ext in ipairs(image_extensions) do
+                    if ext == image_ext then
+                        return
+                    end
+                end
+
                 -- decide the area in your buffer that will be checked. This is the default configuration,
                 -- and look for spelling mistakes ONLY in the lines of the bugger that are currently displayed
                 -- for more advanced configurations see the section bellow

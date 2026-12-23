@@ -16,6 +16,10 @@ require("lazy").setup(require("plugins"))
 -- <leader>
 vim.g.mapleader = "\\"
 
+-- True color support (required for guifg/guibg hex colors to render,
+-- including the BOM highlight and NvimTree colors below)
+vim.opt.termguicolors = true
+
 -- Plugins ---------------------------------------------------------------- {{{
 
 -- Enable syntax highlighting for given file types with treesitter
@@ -34,6 +38,24 @@ vim.cmd([[
     :hi      NvimTreeOpenedFolderName   ctermfg=14 guifg=#907753 gui=bold
     :hi link NvimTreeImageFile   Title
 ]])
+
+-- Configure JDTLS
+-- vim.lsp.config('jdtls', {
+--   settings = {
+--     java = {
+--       configuration = {
+--         runtimes = {
+--           {
+--             name = "JavaSE-1.8",
+--             path = "/usr/lib/jvm/java-8-openjdk",
+--             default = true,
+--           }
+--         }
+--       }
+--     }
+--   }
+-- })
+-- vim.lsp.enable("jdtls")
 
 -- General ----------------------------------------------------------------
 require("general.keymaps")
@@ -61,11 +83,23 @@ vim.cmd([[
   highlight CursorLineNR cterm=NONE ctermfg=yellow guifg=yellow
 ]])
 
+-- Cursor
+vim.opt.guicursor = "i:ver20"
+
 
 -- Background Opacity
 -- init.lua
 vim.api.nvim_set_hl(0, "Normal", { bg = "none" })
 vim.api.nvim_set_hl(0, "NormalFloat", { bg = "none" })
+
+-- Diff colors (used by `git difftool` via nvimdiff)
+-- Whole changed/added lines keep a neutral background; the specific
+-- characters that differ within a changed line (DiffText) are highlighted
+-- green, same as added lines.
+vim.api.nvim_set_hl(0, "DiffAdd", { bg = "#2d4a2d", fg = "NONE" })
+vim.api.nvim_set_hl(0, "DiffChange", { bg = "#2d3a4a", fg = "NONE" })
+vim.api.nvim_set_hl(0, "DiffText", { bg = "#3d6a3d", fg = "NONE", bold = true })
+vim.api.nvim_set_hl(0, "DiffDelete", { bg = "#4a2d2d", fg = "#4a2d2d" })
 
 -- Indentation
 vim.opt.shiftwidth = 4
@@ -160,9 +194,19 @@ vim.api.nvim_create_autocmd('FileType', {
 -- JSON formatting
 vim.api.nvim_create_augroup('json_formatting', { clear = true })
 vim.api.nvim_create_autocmd({'BufRead', 'BufNewFile'}, {
-  group = 'json_formatting',
-  pattern = '*.json',
-  command = 'silent! %!jq .'
+    group = 'json_formatting',
+    pattern = '*.json',
+    callback = function(args)
+        local bufnr = args.buf
+        local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
+        local content = table.concat(lines, '\n')
+        local result = vim.fn.system('jq .', content)
+        if vim.v.shell_error == 0 then
+          vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, vim.split(result, '\n'))
+        else
+          vim.notify('jq: invalid JSON, left buffer unformatted\n' .. result, vim.log.levels.WARN)
+        end
+    end,
 })
 
 -- 2-space indentation for YAML and Python
@@ -175,6 +219,20 @@ vim.api.nvim_create_autocmd('FileType', {
     vim.opt_local.tabstop = 2
     vim.opt_local.softtabstop = 2
     vim.opt_local.expandtab = true
+  end,
+})
+
+-- Highlight a leading BOM (U+FEFF) so it's visible instead of invisible
+vim.api.nvim_create_augroup('show_bom', { clear = true })
+vim.api.nvim_create_autocmd({ 'BufWinEnter', 'BufReadPost' }, {
+  group = 'show_bom',
+  callback = function()
+    if vim.bo.bomb then
+      vim.api.nvim_set_hl(0, 'BomMarker', { bg = 'red', fg = 'white', bold = true })
+      -- \%^ anchors the match to the very start of the buffer
+      vim.fn.matchadd('BomMarker', '\\%^\\%uFEFF')
+      vim.notify('BOM detected in this file (:set bomb)', vim.log.levels.WARN)
+    end
   end,
 })
 
