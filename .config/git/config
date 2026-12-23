@@ -1,6 +1,7 @@
 [user]
 	name = Oliver Fitzgerald
-	email = ofitzgerald15@gmail.com
+    email = ollie.fitzgerald@ericsson.com
+	signingkey = <key>
 [diff]
 	tool = nvimdiff
 [difftool]
@@ -14,6 +15,7 @@
 [core]
     whitespace = error
 	editor = nvim
+	autocrlf = false
 
 [init]
     defaultBranch = main
@@ -45,6 +47,7 @@
 [push]
     autoSetupRemote = true
     default = current
+	gpgSign = true
 
 [pull]
     default = current
@@ -54,5 +57,8 @@
     autoStash = true
     missingCommitsCheck = warn
 
+[commit]
+	gpgsign = true
 
-
+[alias]
+	review = "!f() { \n    up=$(git rev-parse --abbrev-ref @{u}) || exit 1;\n    git push origin \"HEAD:refs/for/${up#origin/}\";\n}; f"
